@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Nook - Get Recommendations</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Select2 for searchable dropdown -->
+    <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #111827; /* Dark Gray */
+        }
+        .book-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .book-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 10px 10px -5px rgba(0, 0, 0, 0.1);
+        }
+        .navbar {
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+        }
+        /* Custom styles for Select2 dark theme */
+        .select2-container--default .select2-selection--single {
+            background-color: #374151;
+            border: 1px solid #4B5563;
+            height: 42px;
+            color: #D1D5DB;
+            border-radius: 0.5rem;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__rendered {
+            color: #D1D5DB;
+            line-height: 40px;
+            padding-left: 1rem;
+        }
+        .select2-container--default .select2-selection--single .select2-selection__arrow b {
+            border-color: #9CA3AF transparent transparent transparent;
+        }
+        .select2-dropdown {
+            background-color: #374151;
+            border: 1px solid #4B5563;
+            border-radius: 0.5rem;
+        }
+        .select2-search--dropdown .select2-search__field {
+            background-color: #1F2937;
+            color: #D1D5DB;
+            border: 1px solid #4B5563;
+        }
+        .select2-results__option {
+            color: #D1D5DB;
+        }
+        .select2-results__option--highlighted {
+            background-color: #4F46E5 !important;
+            color: white !important;
+        }
+    </style>
+</head>
+<body class="text-gray-200">
+
+    <!-- Header -->
+    <header class="bg-gray-900/80 sticky top-0 z-10 navbar">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="/" class="text-2xl font-bold text-white flex items-center">
+                 <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 inline-block mr-2" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M9 4.804A7.968 7.968 0 005.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 005.5 16c1.255 0 2.443-.29 3.5-.804V4.804zM14.5 4c-1.255 0-2.443.29-3.5.804v10A7.969 7.969 0 0014.5 16c1.255 0 2.443-.29 3.5-.804v-10A7.968 7.968 0 0014.5 4z" />
+                </svg>
+                Book Nook
+            </a>
+            <div>
+                <a href="/" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium">Home</a>
+                <a href="/recommend" class="text-gray-300 hover:text-white px-3 py-2 rounded-md text-sm font-medium bg-gray-700">Recommend</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-6 py-12">
+        <div class="max-w-2xl mx-auto text-center">
+            <h1 class="text-4xl md:text-5xl font-extrabold text-white">Find Your Next Favorite Book</h1>
+            <p class="mt-4 text-lg text-gray-400">Select a book you love, and we'll find similar ones for you to read.</p>
+        </div>
+
+        <!-- Recommendation Form -->
+        <div class="max-w-2xl mx-auto mt-10">
+            <form action="/recommend_books" method="post">
+                <select id="book-select" name="user_input" class="w-full">
+                    <option></option> <!-- Required empty option for placeholder -->
+                    {% for title in book_titles %}
+                        <option value="{{ title }}" {% if selected_book == title %}selected{% endif %}>{{ title }}</option>
+                    {% endfor %}
+                </select>
+                <button type="submit" class="mt-4 w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-lg text-lg transition duration-300">
+                    Get Recommendations
+                </button>
+            </form>
+        </div>
+
+        <!-- Results Section -->
+        {% if data %}
+        <div class="mt-16">
+            <div class="text-center mb-10">
+                <h2 class="text-3xl font-bold text-white">Because you liked <span class="text-indigo-400">"{{ selected_book }}"</span>...</h2>
+                <p class="mt-2 text-gray-400">Here are some books you might also enjoy.</p>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-8">
+                {% for i in data %}
+                <div class="book-card bg-gray-800 rounded-lg overflow-hidden shadow-lg flex flex-col">
+                    <img class="w-full h-64 object-cover" src="{{i[2]}}" alt="Cover of {{i[0]}}" onerror="this.onerror=null;this.src='https://placehold.co/400x600/1f2937/9ca3af?text=No+Image';">
+                    <div class="p-4 flex flex-col flex-grow">
+                        <h3 class="text-md font-bold text-white truncate" title="{{i[0]}}">{{i[0]}}</h3>
+                        <p class="text-sm text-gray-400 mt-1 truncate" title="{{i[1]}}">{{i[1]}}</p>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 mt-12">
+        <div class="container mx-auto px-6 py-4 text-center text-gray-400">
+            <p>&copy; 2025 Book Nook. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts for Select2 -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            $('#book-select').select2({
+                placeholder: "Type to search for a book...",
+                allowClear: true
+            });
+        });
+    </script>
+
+</body>
+</html>
